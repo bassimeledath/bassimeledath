@@ -63,7 +63,7 @@ export function ChowChart({ chart, alt, caption }: {
 
 export function ChowComparison({ children }: { children: ReactNode }) {
   return (
-    <div className="my-6 [&_table]:my-4 [&_table]:w-full [&_table]:table-fixed [&_table]:font-sans [&_table]:text-[13px] sm:[&_table]:text-base [&_table]:tabular-nums [&_th:first-child]:text-foreground [&_th:first-child]:w-[39%] [&_th]:px-1 [&_th:first-child]:pl-0 [&_th:last-child]:pr-0 [&_th:nth-child(2)]:text-orange-800 dark:[&_th:nth-child(2)]:text-orange-300 [&_th:last-child]:text-teal-800 dark:[&_th:last-child]:text-teal-300 [&_td]:align-middle [&_tr]:border-border [&_thead]:border-border [&_summary]:cursor-pointer [&_summary]:text-accent [&_summary]:font-medium">
+    <div className="my-6 [&_table]:my-4 [&_table]:w-full [&_table]:table-fixed [&_table]:font-sans [&_table]:text-[13px] sm:[&_table]:text-base [&_table]:tabular-nums [&_th:first-child]:text-foreground [&_th:first-child]:w-[39%] [&_th]:px-1 [&_th:first-child]:pl-0 [&_th:last-child]:pr-0 [&_th:nth-child(2)]:text-orange-800 dark:[&_th:nth-child(2)]:text-orange-300 [&_th:last-child]:text-teal-800 dark:[&_th:last-child]:text-teal-300 [&_td]:align-middle [&_tr]:border-border [&_thead]:border-border">
       {children}
     </div>
   );
