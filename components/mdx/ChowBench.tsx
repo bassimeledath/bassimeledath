@@ -39,8 +39,12 @@ export function ChowReplay({ clip, caption }: {
 }
 
 const sizes = {
-  results: [2300, 1674], "1-price": [1920, 898],
-  "2-cost-per-win": [1920, 768], "3-reasoning": [1920, 1140], "4-limit": [1920, 590],
+  results: [2300, 1674],
+  "1-cheaper-model": [1920, 1048],
+  "2-failing-often": [1920, 891],
+  "3-reasoning": [1920, 1140],
+  "4-mostly-cached": [1920, 1048],
+  "4-limit": [1920, 590],
 };
 
 export function ChowChart({ chart, alt, caption }: {

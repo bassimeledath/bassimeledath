@@ -4,7 +4,7 @@ description: "We ran 16 models through 960 games of ChowBench. Five findings abo
 thumbnail: /images/blog/chowbench/kitchens.jpg
 tags: ["AI", "Agents", "Benchmarks"]
 published: "2026-12-23T03:50:00-08:00"
-modified: "2026-12-23T07:48:16-08:00"
+modified: "2026-12-23T07:55:30-08:00"
 ---
 
 Co-written with [**Phuc Nguyen**](https://www.linkedin.com/in/phuc-nguyen/)
@@ -44,7 +44,7 @@ Price per input or output token gives you an incomplete picture of cost, and can
 
 Take Gemini 3.8 Flash and Gemini 4 Neon for example, where Flash is a quarter of the price of Neon per token. On the easiest Level 1, they performed similarly well with a win for Flash costing about half as much. But on the harder next level, where Flash struggled and only won one in five (and Neon cleared the level), Flash cost us **over three times as much** per win as Neon.
 
-<ChowChart chart="1-price" alt="Flash and Neon both won 93% on Level 1. On Level 2 Flash cost $1.45 per win and Neon cost 43¢." caption="Cost per win includes what we spent on the games each model lost." />
+<ChowChart chart="1-cheaper-model" alt="Cost per win for Gemini 3.8 Flash versus Gemini 4 Neon. On Level 1, Flash cost 6.6¢ and Neon 12.4¢. On Level 2, Flash cost $1.45 and Neon 43¢." caption="Cost per win includes what we spent on the games each model lost." />
 
 Even an identical per token price doesn’t really tell you much. Claude Opus 5.5 and Opus 5.6 cost exactly the same per token. On our hardest kitchens, we paid over seven times as much per win with Opus 5.5.
 
@@ -54,7 +54,7 @@ On Level 4, Claude Opus 5.6 won a little over half its games whereas DeepSeek V4
 
 Given how often DeepSeek failed compared to Opus, you’d think a win with DeepSeek would’ve cost us more. However, this was not the case.
 
-<ChowChart chart="2-cost-per-win" alt="Level 4 cost per win. DeepSeek V4.1 Flash cost 37¢ per win, including 29¢ spent on losses. Claude Opus 5.6 cost $1.49 per win, including 55¢ spent on losses." />
+<ChowChart chart="2-failing-often" alt="On Level 4, DeepSeek V4.1 Flash won 1 of 15 games (7%) at 37¢ per win. Claude Opus 5.6 won 8 of 15 (53%) at $1.49 per win." />
 
 As it turns out, DeepSeek had the lowest cost per win on Level 4.
 
@@ -99,12 +99,7 @@ Sol’s input tokens were a third cheaper and almost all of them were cached. Th
 
 Seeing this, which model would you have guessed cost us less overall? Clearly all fingers are pointing to Sol with this information.
 
-| Level 2 | GPT-6.2 Sol | Gemini 4 Neon |
-| :--- | ---: | ---: |
-| Model calls | 1,880 | 108 |
-| Total input tokens | 80.7M | 1.7M |
-| Cost of cached input | $7.90 | $0.17 |
-| **Total cost** | **$12.38** | **$6.44** |
+<ChowChart chart="4-mostly-cached" alt="Level 2 receipts. GPT-6.2 Sol made 1,880 calls and cost $12.38, including $7.90 for cached input. Gemini 4 Neon made 108 calls and cost $6.44, including 17¢ for cached input." />
 
 But we spent more on **Sol’s cached input alone** than we did on Neon’s entire run.
 
