@@ -40,13 +40,13 @@ export function ChowReplay({ clip, caption }: {
 
 const sizes = {
   results: [2300, 1674], "1-price": [1920, 898],
-  "2-reasoning": [1920, 1140], "4-limit": [1920, 590],
+  "2-cost-per-win": [1920, 768], "3-reasoning": [1920, 1140], "4-limit": [1920, 590],
 };
 
 export function ChowChart({ chart, alt, caption }: {
   chart: keyof typeof sizes;
   alt: string;
-  caption: string;
+  caption?: string;
 }) {
   const src = base + "/" + chart + ".png";
   const [width, height] = sizes[chart];
@@ -56,7 +56,9 @@ export function ChowChart({ chart, alt, caption }: {
         <Image unoptimized src={src} alt={alt} width={width} height={height}
           className="block h-auto w-full rounded-lg" />
       </a>
-      <figcaption className="mt-3 text-center text-sm leading-relaxed text-muted">{caption}</figcaption>
+      {caption && (
+        <figcaption className="mt-3 text-center text-sm leading-relaxed text-muted">{caption}</figcaption>
+      )}
     </figure>
   );
 }

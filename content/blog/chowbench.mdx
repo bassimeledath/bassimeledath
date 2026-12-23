@@ -1,10 +1,10 @@
 ---
 title: "The Strange Economics of Long-Running Agents"
-description: "We ran 16 models through 960 games of ChowBench. Four things we got wrong about what it costs to run an AI agent."
+description: "We ran 16 models through 960 games of ChowBench. Five findings about what makes long-running agents expensive."
 thumbnail: /images/blog/chowbench/kitchens.jpg
 tags: ["AI", "Agents", "Benchmarks"]
 published: "2026-12-23T03:50:00-08:00"
-modified: "2026-12-23T03:50:00-08:00"
+modified: "2026-12-23T07:48:16-08:00"
 ---
 
 Co-written with [**Phuc Nguyen**](https://www.linkedin.com/in/phuc-nguyen/)
@@ -15,12 +15,13 @@ My wife (Phuc) and I love playing [*Overcooked*](https://www.team17.com/games/ov
 
 What started as a fun experiment to see which LLM would make the best chef ended up challenging a lot of our assumptions about reliability and cost of agents (the latter was very painfully felt).
 
-This blog is about four of the findings that made us question those assumptions:
+This blog is about five of the findings that made us question those assumptions:
 
 1. [Cheaper model != cheaper outcome](#finding-1-cheaper-model--cheaper-outcome)
-2. [More reasoning != better results](#finding-2-more-reasoning--better-results)
-3. [Mostly cached != cheap](#finding-3-mostly-cached--cheap)
-4. [Lower output token limit != lower cost](#finding-4-lower-output-token-limit--lower-cost)
+2. [Failing often != failing expensively](#finding-2-failing-often--failing-expensively)
+3. [More reasoning tokens != better results](#finding-3-more-reasoning-tokens--better-results)
+4. [Mostly cached != cheap](#finding-4-mostly-cached--cheap)
+5. [Lower output token limit != lower cost](#finding-5-lower-output-token-limit--lower-cost)
 
 <ChowReplay clip="kitchens" caption="Same Level 1 kitchen, four different chefs. GPT-6.2 Sol and Claude Opus 5.5 on top, Gemini 4 Neon and DeepSeek V4.1 Flash below. Watch the tool calls in the bottom left of each kitchen. The clocks show game time." />
 
@@ -33,8 +34,6 @@ Before we get into these, a bit of context about ChowBench.
   - Win Rate (**percentage of games the model won, essentially pass@1**)
   - Cost per Win (**total spend on wins and losses ÷ number of wins**).
 
-Why look at both at once? On Level 4, a win cost us 37¢ with DeepSeek V4.1 Flash and $1.49 with Claude Opus 5.6. Flash won 7% of its games. Opus won 53%.
-
 <ChowChart chart="results" alt="Win rate and cost per win for all 16 models across Levels 1 to 4. Select the table to enlarge it." caption="We used medium reasoning for 13 models, high for both DeepSeek models and the default for Nemotron." />
 
 Of course, there’s a lot more to the design of ChowBench (and a few mathematical niceties). For the curious, here’s the [README](https://github.com/bassimeledath/chowbench#readme).
@@ -43,33 +42,51 @@ Of course, there’s a lot more to the design of ChowBench (and a few mathematic
 
 Price per input or output token gives you an incomplete picture of cost, and can, in fact, be pretty weakly correlated with the cost to finish a task (or complete a level in the case of our benchmark).
 
-Take Gemini 3.8 Flash and Gemini 4 Neon for example. Per token, Flash is a quarter of the price. On Level 1, they performed similarly well, and a win with Flash cost about half as much.
-
-But on a harder level - Level 2 - Neon won every game. Flash won just 20%, and a cost per win for Flash was **over three times as much** as for Neon. Flash used almost three times as many reasoning tokens per game too.
+Take Gemini 3.8 Flash and Gemini 4 Neon for example, where Flash is a quarter of the price of Neon per token. On the easiest Level 1, they performed similarly well with a win for Flash costing about half as much. But on the harder next level, where Flash struggled and only won one in five (and Neon cleared the level), Flash cost us **over three times as much** per win as Neon.
 
 <ChowChart chart="1-price" alt="Flash and Neon both won 93% on Level 1. On Level 2 Flash cost $1.45 per win and Neon cost 43¢." caption="Cost per win includes what we spent on the games each model lost." />
 
-Even an identical price doesn’t really tell you much. Claude Opus 5.5 and Opus 5.6 cost exactly the same per token. On our hardest kitchens, a win cost us $11.15 with Opus 5.5 and $1.49 (over 7x cheaper) with Opus 5.6.
+Even an identical per token price doesn’t really tell you much. Claude Opus 5.5 and Opus 5.6 cost exactly the same per token. On our hardest kitchens, we paid over seven times as much per win with Opus 5.5.
 
-## Finding 2: More reasoning != better results
+## Finding 2: Failing often != failing expensively
 
-Would you rather pay more per token for a more capable model or let a cheaper one spend more tokens figuring things out?
+On Level 4, Claude Opus 5.6 won a little over half its games whereas DeepSeek V4.1 Flash won just one.
 
-We paid twice as much per input and output token for Claude Opus 5.6 as we did for Claude Sonnet 5.6. We set both to medium reasoning and looked at the kitchens they both won.
+Given how often DeepSeek failed compared to Opus, you’d think a win with DeepSeek would’ve cost us more. However, this was not the case.
 
-Sonnet used more reasoning tokens in every single one of those kitchens. It also cost us less in every single one.
+<ChowChart chart="2-cost-per-win" alt="Level 4 cost per win. DeepSeek V4.1 Flash cost 37¢ per win, including 29¢ spent on losses. Claude Opus 5.6 cost $1.49 per win, including 55¢ spent on losses." />
 
-<ChowChart chart="2-reasoning" alt="Opus used fewer reasoning tokens in the first minute at every level. On Level 4 it cost about half as much per win as Sonnet." caption="The chart covers all 60 kitchens. Cost per win includes all calls, even in games the model lost." />
+As it turns out, DeepSeek had the lowest cost per win on Level 4.
 
-Even after we counted the losses, Sonnet was cheaper per win on Levels 1 through 3. But on Level 4, Sonnet used more than twice as many reasoning tokens in the first minute on average and won just 2 of 15 games. Opus won 8.
+Was DeepSeek just failing faster? We looked at the Level 4 kitchens both models lost. DeepSeek usually did lose sooner, but…it still used about three times as many tokens as Opus.
 
-We ended up paying $2.99 per win with Sonnet and $1.49 with Opus. Had we picked a model based on how it did on the easier tasks, we’d have paid twice as much per win on the hardest ones. So task complexity is hugely important to factor.
+Most of what we paid DeepSeek for was output. And for the price of a single Opus output token, we got nearly 70 from DeepSeek and on top of that we also got a discount on almost all of DeepSeek’s input because it was cached.
 
-## Finding 3: Mostly cached != cheap
+## Finding 3: More reasoning tokens != better results
+
+Would you rather pay more per token for a more capable model or let a cheaper one use more reasoning tokens to figure things out?
+
+We gave Claude Sonnet 5.6 and Claude Opus 5.6 the same kitchens and we ended up paying twice as much per input and output token for Opus as we did for Sonnet.
+
+In every kitchen they both won, Sonnet used more reasoning tokens and still cost us less.
+
+<ChowChart chart="3-reasoning" alt="Average reasoning tokens per game and cost per win. Sonnet used more reasoning tokens than Opus at every level. Its cost per win was lower on Levels 1 through 3 and twice as high on Level 4." />
+
+Even after we counted the losses, Sonnet was cheaper per win on Levels 1 through 3. On Level 4, Sonnet used about 50% more reasoning tokens per game than Opus and won about one in eight games while Opus won just over half.
+
+What we’d missed was *when* Sonnet was doing all that reasoning.
+
+In nearly three quarters of its Level 4 games, Sonnet made an invalid move, like trying to use an oven that was already full. When that happens, we cancel any remaining moves in that reply and ask the model what to do next. Opus didn’t make a single invalid move.
+
+Nearly a third of Sonnet’s reasoning tokens came after its first invalid move in a game. That’s almost the entire gap between the two models. And Sonnet went on to win just one of those games.
+
+So on Level 4, we spent twice as much on Opus, got four times as many wins and ended up paying half as much per win.
+
+## Finding 4: Mostly cached != cheap
 
 Take GPT-6.2 Sol and Gemini 4 Neon. Both won every game on Level 2 and made almost exactly the same number of moves.
 
-Sol’s input tokens were a third cheaper. And 98% of them were cached, meaning we’d sent that part of the conversation before and got a discount. A pretty steep one too. Both providers charged us just 5% of the usual price for those tokens.
+Sol’s input tokens were a third cheaper and almost all of them were cached. That meant we’d sent that part of the conversation before and got a discount. A pretty steep one at that. Take a look at these numbers where the only difference is percentage of input tokens cached and Sol being cheaper per input token.
 
 <ChowComparison>
 
@@ -80,7 +97,7 @@ Sol’s input tokens were a third cheaper. And 98% of them were cached, meaning 
 | Price per 1M uncached input tokens | $2.00 | $3.00 |
 | Share of input tokens cached | 98% | 67% |
 
-Which one would you have guessed cost us less?
+Seeing this, which model would you have guessed cost us less overall? Clearly all fingers are pointing to Sol with this information.
 
 | Level 2 | GPT-6.2 Sol | Gemini 4 Neon |
 | :--- | ---: | ---: |
@@ -89,26 +106,24 @@ Which one would you have guessed cost us less?
 | Cost of cached input | $7.90 | $0.17 |
 | **Total cost** | **$12.38** | **$6.44** |
 
-We spent more on **Sol’s cached input alone** than we did on Neon’s entire run.
+But we spent more on **Sol’s cached input alone** than we did on Neon’s entire run.
 
-Sol gave us one move at a time. Neon often gave us several. And every time we asked for the next move, we sent the whole conversation back, including every previous move and its result.
+How is that? Both models could make as many tool calls as they wanted in a single reply. Neon usually batched several tool calls at once. For reasons we couldn’t pin down, Sol rarely ever did that.
 
-All told, Sol processed nearly 48 times as many input tokens as Neon.
-
-So now when we see “98% cached”, our first question is “**98% of how much?**”
+Every time we asked for the next move, we sent the full conversation back, so we kept paying for the same tokens, at a discount, over and over again. In the end, we sent Sol nearly fifty times as many input tokens as Neon.
 
 </ChowComparison>
 
-## Finding 4: Lower output token limit != lower cost
+## Finding 5: Lower output token limit != lower cost
 
 We figured one way to keep the bill down was simply to limit how many tokens the model could generate in a single reply i.e. putting a limit on number of output tokens. That includes the tokens it spends reasoning.
 
-But this can actually end up making things more expensive. We ran DeepSeek V4.1 Flash on the same set of kitchens with a limit of 32K output tokens and then with 64K, and although it won the same number of games with both, the total cost was 41% lower with the higher limit.
+Out of curiosity, we doubled the output token limit for DeepSeek V4.1 Flash on the same set of kitchens. It won just as many games, and **our total spend dropped by about 40%**.
 
 <ChowChart chart="4-limit" alt="32K per reply cost 85¢, including 35¢ on cutoffs. The same kitchens cost 50¢ at 64K." caption="DeepSeek V4.1 Flash (October release). It won the same number of games with each limit." />
 
-The reason is that the model doesn’t necessarily reason any less just because there’s a limit. When it hits the limit the reply gets cut off, and in our experiments that was always before it had made any moves in that reply. We still pay for those tokens, and since nothing in the kitchen has changed, the agent has to call the model again and may well hit the limit again. In one game, for example, this happened five times in a row, and DeepSeek ended up using almost 190,000 tokens before it picked up its first ingredient (an egg).
+It turns out the model doesn’t necessarily reason any less just because there’s a limit. Every time DeepSeek hit it, the reply got cut off before it could make a move. We still paid for those tokens. And since nothing in the kitchen had changed, we’d ask it what to do next and it could hit the limit all over again. In one kitchen, just to pick up its first ingredient (an egg), DeepSeek used **over 25 times as many output tokens** with the lower limit as it did with the higher one.
 
-<ChowReplay clip="limits" caption="DeepSeek V4.1 Flash’s first moves on the same Level 4 kitchen. At 32K it took six replies to pick up the egg. At 64K it took one. The counters show cumulative output tokens through the first reply with moves. The timing is illustrative." />
+<ChowReplay clip="limits" caption="Same kitchen, same egg. With the lower limit, DeepSeek needed six times as many replies. Counters show output tokens through the first reply with moves. Timing is illustrative." />
 
-Now this does depend on the model, and GPT-6 Luna for example never came close to hitting the limit. But if you’re working on a long-running agent, it’s worth checking how often it hits the output limit, because what you save on a single call can end up costing you more over the whole task.
+Now interestingly this does depend on the model, and GPT-6 Luna for example never came close to hitting the limit. But if you’re working on a long-running agent, it’s worth checking how often it hits the output limit, because what you save on a single call can end up costing you more over the whole task.
