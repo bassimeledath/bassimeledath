@@ -4,7 +4,7 @@ description: "We ran 16 models through 960 games of ChowBench. Five findings abo
 thumbnail: /images/blog/chowbench/kitchens.jpg
 tags: ["AI", "Agents", "Benchmarks"]
 published: "2026-12-23T03:50:00-08:00"
-modified: "2026-12-23T07:55:30-08:00"
+modified: "2026-12-23T08:03:13-08:00"
 ---
 
 Co-written with [**Phuc Nguyen**](https://www.linkedin.com/in/phuc-nguyen/)
@@ -61,6 +61,8 @@ As it turns out, DeepSeek had the lowest cost per win on Level 4.
 Was DeepSeek just failing faster? We looked at the Level 4 kitchens both models lost. DeepSeek usually did lose sooner, but…it still used about three times as many tokens as Opus.
 
 Most of what we paid DeepSeek for was output. And for the price of a single Opus output token, we got nearly 70 from DeepSeek and on top of that we also got a discount on almost all of DeepSeek’s input because it was cached.
+
+If you can check the result and try again for next to nothing, it’s worth testing a cheaper model even on your hardest tasks. Just don’t assume DeepSeek would eventually win every kitchen. Its one win tells us very little about that.
 
 ## Finding 3: More reasoning tokens != better results
 
