@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import type { MDXComponents } from "mdx/types";
 import Mermaid from "./Mermaid";
 import LevelQuiz from "./LevelQuiz";
+import { ChowReplay, ChowChart, ChowComparison } from "./ChowBench";
 import InvariantSpectrum from "./InvariantSpectrum";
 import InvariantAgents from "./InvariantAgents";
 import InvariantTable from "./InvariantTable";
@@ -32,6 +33,7 @@ function VibeCodingMeme() {
 }
 
 export const mdxComponents: MDXComponents = {
+  ChowReplay, ChowChart, ChowComparison,
   "mermaid-chart": (props: { chart: string }) => <Mermaid chart={props.chart} />,
   LevelQuiz: () => <LevelQuiz />,
   GameDemo: () => <GameDemo />,
