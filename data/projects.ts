@@ -11,6 +11,17 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: "ChowBench",
+    description:
+      "An evolved version of Kitchen Rush that measures how often an AI agent gets every order out on time and how much each win costs.",
+    image: "/images/projects/chowbench.gif",
+    imagePoster: "/images/projects/chowbench-poster.png",
+    imageFit: "contain",
+    link: "/blog/when-cheaper-llms-cost-you-more",
+    github: "https://github.com/bassimeledath/chowbench",
+    tags: ["Python", "AI", "Benchmark"],
+  },
+  {
     title: "Open Eval Standard",
     description:
       "Test your running agent through a command or URL. OES checks its replies, tool calls, and final state, so you can catch regressions in CI.",
@@ -50,9 +61,9 @@ export const projects: Project[] = [
   {
     title: "Kitchen Rush",
     description:
-      "A benchmark for fast and accurate LLM tool calling — agents cook in an Overcooked-style kitchen where taking too long to think can hurt performance.",
+      "Kitchen Rush is now ChowBench. The original benchmark tested how quickly and accurately an LLM could call tools while the kitchen clock kept ticking.",
     image: "/images/projects/kitchen-rush.gif",
-    github: "https://github.com/bassimeledath/kitchen-rush",
+    github: "https://github.com/bassimeledath/chowbench",
     tags: ["Python", "AI", "Benchmark"],
   },
   {
