@@ -56,9 +56,10 @@ export function ChowChart({ chart, alt, caption }: {
   const [width, height] = sizes[chart];
   return (
     <figure className="not-prose my-8">
-      <a href={src} target="_blank" rel="noopener noreferrer" className="block cursor-zoom-in">
+      <a href={src} target="_blank" rel="noopener noreferrer" className="block cursor-zoom-in [container-type:inline-size]">
+        {/* Clip just inside the rounded artwork to hide the white corners at every size. */}
         <Image unoptimized src={src} alt={alt} width={width} height={height}
-          className="block h-auto w-full rounded-lg" />
+          className="block h-auto w-full [clip-path:inset(1px_round_2.8cqw)]" />
       </a>
       {caption && (
         <figcaption className="mt-3 text-center text-sm leading-relaxed text-muted">{caption}</figcaption>
