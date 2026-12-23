@@ -3,6 +3,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/blog/chowbench",
+        destination: "/blog/when-cheaper-llms-cost-you-more",
+        permanent: true,
+      },
+      {
         source: "/blog/traits-of-ai-native-people",
         destination: "/tokenmaxxing",
         permanent: true,

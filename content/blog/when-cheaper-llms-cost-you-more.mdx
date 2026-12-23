@@ -1,21 +1,21 @@
 ---
-title: "Confusing Economics of Long-Running Agents"
-description: "We ran 16 models through 960 games of ChowBench. Five findings about what makes long-running agents expensive."
+title: "When Cheaper LLMs Cost You More"
+description: "We ran 16 models through 960 games of ChowBench. One model cost a third less per game but over three times as much per win."
 thumbnail: /images/blog/chowbench/kitchens.jpg
 tags: ["AI", "Agents", "Benchmarks"]
 published: "2026-12-23T03:50:00-08:00"
-modified: "2026-12-23T08:03:13-08:00"
+modified: "2026-12-23T14:35:19-08:00"
 ---
 
 Co-written with [**Phuc Nguyen**](https://www.linkedin.com/in/phuc-nguyen/)
 
-We didn’t expect to learn as much about the peculiarities of long-running agents from simulating hundreds of kitchens…but here we are.
+Gemini 3.8 Flash cost us a quarter as much per token as Gemini 4 Neon. So how did we end up paying over three times as much for a win with Flash?
 
-My wife (Phuc) and I love playing [*Overcooked*](https://www.team17.com/games/overcooked), a game that tests - more than our relationship - our ability to plan and make decisions under pressure. And we built a version of it for LLMs called [**ChowBench**](https://github.com/bassimeledath/chowbench#readme) because much of what is valued in long running agent tasks is planning and acting under constraints.
+My wife (Phuc) and I love playing [*Overcooked*](https://www.team17.com/games/overcooked), a game that tests - more than our relationship - our ability to plan and make decisions under pressure. And we built a version of it for LLMs called [**ChowBench**](https://github.com/bassimeledath/chowbench#readme). To get dinner out on time, a model has to keep track of what’s cooking, what’s about to burn and what it can still squeeze in while it waits.
 
-What started as a fun experiment to see which LLM would make the best chef ended up challenging a lot of our assumptions about reliability and cost of agents (the latter was very painfully felt).
+What started as a fun experiment to see which LLM would make the best chef ended up challenging a lot of our assumptions about the reliability and cost of long-running agents (the latter was very painfully felt).
 
-This blog is about five of the findings that made us question those assumptions:
+Here are five things that surprised us over the course of 960 games.
 
 1. [Cheaper model != cheaper outcome](#finding-1-cheaper-model--cheaper-outcome)
 2. [Failing often != failing expensively](#finding-2-failing-often--failing-expensively)
@@ -40,9 +40,9 @@ Of course, there’s a lot more to the design of ChowBench (and a few mathematic
 
 ## Finding 1: Cheaper model != cheaper outcome
 
-Price per input or output token gives you an incomplete picture of cost, and can, in fact, be pretty weakly correlated with the cost to finish a task (or complete a level in the case of our benchmark).
+On Level 1, Flash and Neon won just as often. A win with Flash cost us about half as much.
 
-Take Gemini 3.8 Flash and Gemini 4 Neon for example, where Flash is a quarter of the price of Neon per token. On the easiest Level 1, they performed similarly well with a win for Flash costing about half as much. But on the harder next level, where Flash struggled and only won one in five (and Neon cleared the level), Flash cost us **over three times as much** per win as Neon.
+The funny thing is, even on Level 2 we spent about a third less per game with Flash. But Neon won every game and Flash won just one in five. Once we counted what we’d spent on the games Flash lost, we were paying **over three times as much** per win with Flash.
 
 <ChowChart chart="1-cheaper-model" alt="Cost per win for Gemini 3.8 Flash versus Gemini 4 Neon. On Level 1, Flash cost 6.6¢ and Neon 12.4¢. On Level 2, Flash cost $1.45 and Neon 43¢." caption="Cost per win includes what we spent on the games each model lost." />
 
@@ -52,7 +52,7 @@ Even an identical per token price doesn’t really tell you much. Claude Opus 5.
 
 On Level 4, Claude Opus 5.6 won a little over half its games whereas DeepSeek V4.1 Flash won just one.
 
-Given how often DeepSeek failed compared to Opus, you’d think a win with DeepSeek would’ve cost us more. However, this was not the case.
+After what happened with Gemini Flash on Level 2, we figured all those losses would make a win with DeepSeek pretty expensive.
 
 <ChowChart chart="2-failing-often" alt="On Level 4, DeepSeek V4.1 Flash won 1 of 15 games (7%) at 37¢ per win. Claude Opus 5.6 won 8 of 15 (53%) at $1.49 per win." />
 
@@ -88,7 +88,7 @@ So on Level 4, we spent twice as much on Opus, got four times as many wins and e
 
 Take GPT-6.2 Sol and Gemini 4 Neon. Both won every game on Level 2 and made almost exactly the same number of moves.
 
-Sol’s input tokens were a third cheaper and almost all of them were cached. That meant we’d sent that part of the conversation before and got a discount. A pretty steep one at that. Take a look at these numbers where the only difference is percentage of input tokens cached and Sol being cheaper per input token.
+Sol’s input tokens were a third cheaper and almost all of them were cached. That meant we’d sent that part of the conversation before and got a discount. A pretty steep one at that.
 
 <ChowComparison>
 
@@ -99,7 +99,7 @@ Sol’s input tokens were a third cheaper and almost all of them were cached. Th
 | Price per 1M uncached input tokens | $2.00 | $3.00 |
 | Share of input tokens cached | 98% | 67% |
 
-Seeing this, which model would you have guessed cost us less overall? Clearly all fingers are pointing to Sol with this information.
+Which model would you have guessed cost us less overall?
 
 <ChowChart chart="4-mostly-cached" alt="Level 2 receipts. GPT-6.2 Sol made 1,880 calls and cost $12.38, including $7.90 for cached input. Gemini 4 Neon made 108 calls and cost $6.44, including 17¢ for cached input." />
 
@@ -113,7 +113,7 @@ Every time we asked for the next move, we sent the full conversation back, so we
 
 ## Finding 5: Lower output token limit != lower cost
 
-We figured one way to keep the bill down was simply to limit how many tokens the model could generate in a single reply i.e. putting a limit on number of output tokens. That includes the tokens it spends reasoning.
+We figured we could keep costs down by limiting how many tokens the model could generate in a single reply. That includes the tokens it spends reasoning.
 
 Out of curiosity, we doubled the output token limit for DeepSeek V4.1 Flash on the same set of kitchens. It won just as many games, and **our total spend dropped by about 40%**.
 
