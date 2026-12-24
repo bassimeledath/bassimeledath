@@ -41,7 +41,7 @@ export function ChowReplay({ clip, caption }: {
 const sizes = {
   results: [2300, 1674],
   "1-price": [1920, 898],
-  "1-difficulty-comparison": [2400, 2140],
+  "1-difficulty-comparison": [2640, 2140],
   "2-failing-often": [1920, 891],
   "3-reasoning": [1920, 1140],
   "4-limit": [1920, 590],
