@@ -4,7 +4,12 @@ const nextConfig = {
     return [
       {
         source: "/blog/chowbench",
-        destination: "/blog/when-cheaper-llms-cost-you-more",
+        destination: "/blog/five-inequalities-of-agent-cost",
+        permanent: true,
+      },
+      {
+        source: "/blog/when-cheaper-llms-cost-you-more",
+        destination: "/blog/five-inequalities-of-agent-cost",
         permanent: true,
       },
       {

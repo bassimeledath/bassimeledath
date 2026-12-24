@@ -17,7 +17,7 @@ export const projects: Project[] = [
     image: "/images/projects/chowbench.gif",
     imagePoster: "/images/projects/chowbench-poster.png",
     imageFit: "contain",
-    link: "/blog/when-cheaper-llms-cost-you-more",
+    link: "/blog/five-inequalities-of-agent-cost",
     github: "https://github.com/bassimeledath/chowbench",
     tags: ["Python", "AI", "Benchmark"],
   },
